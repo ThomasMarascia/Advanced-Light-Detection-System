@@ -227,8 +227,11 @@ In general, there are some general things to keep in mind to help performance:
 - Keep Detections per second (d/s) as low as you can. For single player actors detecting lights, you can get away with being 20-30+ d/s but for large numbers of detectors, keeping it low can help a lot. 
 - As with all unity projects, the more lights you have close together, the more complex your shadow casting is going to be. Try to either keep it to as few lights in one place as possible or turn down your shadow quality. 
 - Realtime lights are generally bad for performance in unity. Use mixed or better yet baked lights where you can. 
-- Using hard shadows instead of soft shadows can also help a bit as well. I’m going to briefly show off the performance of each method and give some insights for each one. Each method was tested with 33 animating humanoid characters all being affected by 5 lights (1 Realtime directional light and 4 mixed lights). The FPS without any Light detection at all was around 105. 
-Key: 
+- Using hard shadows instead of soft shadows can also help a bit as well. 
+
+I’m going to briefly show off the performance of each method and give some insights for each one. Each method was tested with 33 animating humanoid characters all being affected by 5 lights (1 Realtime directional light and 4 mixed lights). The FPS without any Light detection at all was around 105. 
+
+ 
 d/s – Detections per second
 
 ### Raycasts Performance
@@ -243,12 +246,9 @@ The sky render texture method has slightly worse initial fps but drops down a lo
 ### Mixed Performance
 All tests here were done with 20 raycasts per actor (5 raycast points on each actor x 4 lights that aren’t the directional light).
 
-The test here showed that the mixed method is just ever so slightly worse performance 
-wise than the sky render texture method. This is because on top of doing the same thing the 
-sky render texture method is doing, it also does the same thing the raycast method is 
-doing.  
-However, in practice, I would actually expect it to have a slightly higher average 
-performance than the sky render texture method because the implementation is set up as 
+The test here showed that the mixed method is just ever so slightly worse performance wise than the sky render texture method. This is because on top of doing the same thing the 
+sky render texture method is doing, it also does the same thing the raycast method is doing.  
+However, in practice, I would actually expect it to have a slightly higher average performance than the sky render texture method because the implementation is set up as 
 follows: 
 1. Raycast to all the lights (except the directional light) from all the raycast points. 
 2. Check if the current light from just step 1 is greater than or equal to 1. If it is greater than 1, skip to step 5, otherwise move on. 
@@ -326,6 +326,5 @@ Thanks! You can email me at marasciagames@gmail.com and I’ll get that fixed AS
 This tool’s Unity Asset Store page: https://assetstore.unity.com/packages/slug/330808  
 This tool’s parent asset (if you bought this asset from the unity asset store, you should get a discount): https://assetstore.unity.com/packages/slug/325788  
 My Unity Asset Store publisher page: https://assetstore.unity.com/publishers/113743 
-
 
 
