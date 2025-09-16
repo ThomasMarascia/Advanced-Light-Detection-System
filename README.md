@@ -8,17 +8,20 @@
 	- [Floor-Render-Texture](#floor-render-texture)
 	- [Sky-Render-Texture](#sky-render-texture)
 	- [Mixed](#mixed)
+	- [Floor-Override](#floor-override)
 - [Lighting-System-Customizable-Settings](#lighting-system-customizable-settings)
 	- [Raycasts](#raycasts-settings)
 	- [Floor-Render-Texture](#floor-render-texture-settings)
 	- [Sky-Render-Texture](#sky-render-texture-settings)
 	- [Mixed](#mixed-settings)
+	- [Floor-Override](#floor-override-settings)
 - [Detection-Method-Performance-Breakdown](#detection-method-performance-breakdown)
 	- [General-Performance](#general-performance)
 	- [Raycasts-Performance](#raycasts-performance)
 	- [Floor-Render-Texture-Performance)](#floor-render-texture-performance)
-	- [Sky-Render-Texture-Performance)](#sky-render-texture-performance))
-	- [Mixed-performance)](#mixed-performance))
+	- [Sky-Render-Texture-Performance)](#sky-render-texture-performance)
+	- [Mixed-Performance)](#mixed-performance)
+	- [Floor-Override-Performance)](#floor-override-performance)
 - [FAQ](#frequenty-asked-questions)
 	- [Which-detection-method-should-I-use](#which-detection-method-should-i-use)
 	- [I-am-overwhelmed-by-all-the-settings](#i-am-overwhelmed-by-all-the-settings)
@@ -35,7 +38,7 @@
 
 
 ## Introduction
-This is the advanced light detection system for unity. This system is also included in the Ultimate Stealth System package. If you own this package, you should get a discount on the other Ultimate Stealth System. This system supports 4 different, well-optimized light detection methods. Each detection method has its own pros and cons which I’ll go over in another section. 
+This is the advanced light detection system for unity. This system is also included in the Ultimate Stealth System package. If you own this package, you should get a discount on the other Ultimate Stealth System. This system supports 5 different, well-optimized light detection methods. Each detection method has its own pros and cons which I’ll go over in another section. 
 
 
 ## Setup
@@ -50,7 +53,7 @@ This is the advanced light detection system for unity. This system is also inclu
 9. If you want the UI seen in the demo scene, add the DemoUI prefab to the scene and check "Uses SAS Demo UI" in the ability system component.
 
 ## Lighting Detection Methods
-As mentioned before, this system implements 4 methods. Each has their own pros and 
+As mentioned before, this system implements 5 methods. Each has their own pros and 
 cons which I will go over now. 
 
 ### Raycasts
@@ -62,7 +65,7 @@ Pros:
 - Very accurate. Because there are no mip maps blending pixels or possibility of unorthodox lighting, camera, or shadowing settings interfering, this is a very robust method since it is just checking if there is anything blocking the light. 
 
 Cons: 
-- Does not work with colliders that don’t match the shadowing models. So, if you have a tree that has a simple capsule collider despite having leaves all over the place, this will go right through the leaves and will be inaccurate. This is a big bottleneck for player characters especially in stealth games as we need to be able to optimize our game with simple colliders and still be accurate. You could get around this by changing the raycasts to only hit a secondary collider only used for this and that would work. 
+- Does not work with colliders that don’t match the shadowing models. So, if you have a tree that has a simple capsule collider despite having leaves all over the place, this will go right through the leaves and will be inaccurate. This is a big bottleneck for player characters especially in stealth games as we need to be able to optimize our game with simple colliders and still be accurate. You could get around this by changing the raycasts to only hit a secondary collider only used for this and that would work. You could also give really important landmarks you expect players to hide behind a more accurate collider.
 - Does not account for transparency at all. Assuming they have collision, windows, fences with holes in them, and any other transparent things will completely block the raycast. Again, you could get around this a bit by using a multicast (a raycast that can hit multiple things). You’d then have to sample the material of the hit object and check if it is transparent. This is possible but not very clean. 
 
 Use Cases: 
@@ -127,6 +130,20 @@ Cons:
 
 Use Case: 
 - Your sun is the primary light that matters for detection but there are also other lights like spotlights or room lights (point lights) that don’t usually have complex geometry or transparent objects obstructing them.
+
+### Floor Override
+Implementation: 
+Floor Override method combines the Raycasts and Floor Render methods. It checks the floor and if it finds that the light of the floor falls between the min and max (0-1), it does raycasts to find what the exact light level should be
+
+Pros: 
+- All the pros of the floor render Texture method but lessens the con of messing up complex/moving grounds.
+
+Cons: 
+- Still has some issues with complex/moving grounds (the demo scene shows this with grass that sways in the wind).
+- There will be some niche situations where it messes up. An example would be there is a weak light the player is under while hiding behind a tree that is blocking a strong light but the tree has a simple collider. The floor render would see that there is some light but not full light so the raycast will shoot at both lights and because the tree collider probably doesn't stop the raycast, it will think the player is in the strong light and overestimate that.
+
+Use Case: 
+- You want to use the floor render method but on testing it is inconsistent because of a complex or moving floor like swaying grass.
 
 
 ## Lighting System Customizable Settings
@@ -199,26 +216,10 @@ The resolution of the camera’s rendering texture. The higher it is, the smooth
 How much the intensity of the sun is affected by the time of day. If you already handle changing the intensity of the sun with the time of day, you should set this to 0. 
 
 ### Mixed Settings
-1. Light Detection Cam – Camera: 
-The Secondary camera used for rendering making the render texture. 
-2. Render Size – Float: 
-How big the secondary camera’s viewport should be. Larger objects need a bigger render size. Too small of a render size is less accurate. 
-3. Raycast Points - List of Transforms: 
-Where should raycasts come out of the actor to lights to detect light. The more points, the more accurate the light detection will be. This can be set to be bones of a armature and that way when the head moves, the spot the raycast is coming out of changes. 
-4. Lights to Check – List of Stealth Lights: 
-A list of stealth lights to raycast to. Automatically updated by stealth lights with trigger colliders 
-5. Directional Light Cast Distance – Float: 
-How far we should cast a ray to check if anything blocks the sun. If you have a big world, this might need to be pretty large. It’s a pretty small optimization to make this as low as it can be so don’t worry too much about making it perfect 
-6. Light Falloff Factor – Float: 
-How quickly spot and point lights fall off the further the player is from them.  
-7. Daylight Factor – Float: 
-How much the intensity of the sun is affected by the time of day. If you already handle changing the intensity of the sun with the time of day, you should set this to 0. 
-8. Texture Rendering Res: 
-The resolution of the camera’s rendering texture. The higher it is, the smoother the current light level will change with movement. Slight performance cost at higher levels. 
-9. Directional, Point, and Spot Intensity for Detection – Float: 
-These 3 variables set at what intensity a light detector considers itself fully detected (currentlightlevel == 1) for each light type. These are all general and can be overrode by each individual stealth light. 
-10. -Debug- Draw Debug Lines – Bool: 
-If true, the raycasts will be drawn for you to see. Great for debugging weird issues 
+Mixed settings include Sky Render Texture settings and Raycast settings.
+
+### Floor Override Settings
+Floor Override settings include Floor Render Texture settings and Raycast settings.
 
 ## Detection Method Performance Breakdown
 ### General Performance
@@ -254,7 +255,10 @@ follows:
 3. Do the sky render texture method to the sun. 
 4. Add the sun’s light detected in step 3 to the raycasts light detected in step 1. 
 5. Set the current light level. 
-As you may have noticed, it is common for the sky render texture step to be completely skipped. That is, by far, the step that impacts performance the most. This means that any time the actor detects enough light from any lights besides the sun, the performance will be about as high as the raycast method’s performance.
+As you may have noticed, it is common for the sky render texture step to be completely skipped. That is, by far, the step that impacts performance the most. This means that any time the actor detects enough light from any lights besides the sun, the performance will be about as high as the raycast method’s performance which is extremely performant.
+
+### Floor Override Performance
+The Floor Override performance will always be slightly worse than floor render texture since you are just also doing raycasts oftentimes. It does not do the raycast first like mixed so it doesn't have that boost.  
 
 ## Frequenty Asked Questions
 ### Which detection method should I use
@@ -287,6 +291,7 @@ The easiest way in my opinion is as follows:
 3. Look at the current floor color level variable. This is around what you should set Floor Fully Shadowed Max to for this scene/section. 
 4. Walk to the darkest area you want to still be considered fully lit up (you want currentlightlevel == 1). 
 5. Look at the current floor count level variable. This is around what you should set Floor fully Lit Min to for this scene/section.
+The min and max most likely need to be changed if you are using floor override instead
  
 ### Why is sky render texture method not working
 - Make sure you have a second camera set to light detection cam. An example of what the camera should look like is in the Light Detection Actor prefab. 
@@ -321,6 +326,5 @@ Thanks! You can email me at marasciagames@gmail.com and I’ll get that fixed AS
 This tool’s Unity Asset Store page: https://assetstore.unity.com/packages/slug/330808  
 This tool’s parent asset (if you bought this asset from the unity asset store, you should get a discount): https://assetstore.unity.com/packages/slug/325788  
 My Unity Asset Store publisher page: https://assetstore.unity.com/publishers/113743 
-
 
 
