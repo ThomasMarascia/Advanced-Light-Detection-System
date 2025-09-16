@@ -18,10 +18,10 @@
 - [Detection-Method-Performance-Breakdown](#detection-method-performance-breakdown)
 	- [General-Performance](#general-performance)
 	- [Raycasts-Performance](#raycasts-performance)
-	- [Floor-Render-Texture-Performance)](#floor-render-texture-performance)
-	- [Sky-Render-Texture-Performance)](#sky-render-texture-performance)
-	- [Mixed-Performance)](#mixed-performance)
-	- [Floor-Override-Performance)](#floor-override-performance)
+	- [Floor-Render-Texture-Performance](#floor-render-texture-performance)
+	- [Sky-Render-Texture-Performance](#sky-render-texture-performance)
+	- [Mixed-Performance](#mixed-performance)
+	- [Floor-Override-Performance](#floor-override-performance)
 - [FAQ](#frequenty-asked-questions)
 	- [Which-detection-method-should-I-use](#which-detection-method-should-i-use)
 	- [I-am-overwhelmed-by-all-the-settings](#i-am-overwhelmed-by-all-the-settings)
@@ -326,5 +326,6 @@ Thanks! You can email me at marasciagames@gmail.com and I’ll get that fixed AS
 This tool’s Unity Asset Store page: https://assetstore.unity.com/packages/slug/330808  
 This tool’s parent asset (if you bought this asset from the unity asset store, you should get a discount): https://assetstore.unity.com/packages/slug/325788  
 My Unity Asset Store publisher page: https://assetstore.unity.com/publishers/113743 
+
 
 
